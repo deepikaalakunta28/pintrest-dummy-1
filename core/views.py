@@ -68,7 +68,7 @@ def board_detail(request, board_id):
 @login_required
 def create_board(request):
     if request.method == "POST":
-        Board.create(
+        Board.objects.create(
             name=request.POST["name"],
             user=request.user
         )
@@ -86,11 +86,43 @@ def create_pin(request, board_id):
             title=request.POST["title"],
             description=request.POST.get("description", ""),
             image=request.FILES["image"],
-            board=board
+            board=board,
+            created_by=request.user  # Track who created the pin
         )
         return redirect("board_detail", board_id=board.id)
 
     return render(request, "core/create_pin.html", {"board": board})
+
+
+# ==========================
+# CREATE PIN STANDALONE (Independent of Board)
+# ==========================
+@login_required
+def create_pin_standalone(request):
+    """Create a pin without being tied to a specific board"""
+    if request.method == "POST":
+        # Get the board_id from form if user wants to add to a board
+        board_id = request.POST.get("board_id")
+        board = None
+        
+        if board_id:
+            # Verify the board belongs to the user
+            board = get_object_or_404(Board, id=board_id, user=request.user)
+        
+        pin = Pin.objects.create(
+            title=request.POST["title"],
+            description=request.POST.get("description", ""),
+            image=request.FILES["image"],
+            board=board,  # Can be None
+            created_by=request.user  # Track who created the pin
+        )
+        
+        # Redirect to profile's "My Pins" tab
+        return redirect("profile")
+    
+    # Get user's boards to show as optional choices
+    boards = Board.objects.filter(user=request.user)
+    return render(request, "core/create_pin_standalone.html", {"boards": boards})
 
 
 # ==========================
@@ -104,7 +136,8 @@ def pin_detail(request, pin_id):
     pin.views += 1
     pin.save(update_fields=["views"])
 
-    is_owner = (pin.board.user == request.user)
+    # Check if user is owner (either through board or as creator)
+    is_owner = (pin.board and pin.board.user == request.user) or (pin.created_by == request.user)
 
     likes = Like.objects.filter(pin=pin)
     like_count = likes.count()
@@ -172,7 +205,11 @@ def delete_comment(request, comment_id):
 # ==========================
 @login_required
 def edit_pin(request, pin_id):
-    pin = get_object_or_404(Pin, id=pin_id, board__user=request.user)
+    pin = get_object_or_404(Pin, id=pin_id)
+    
+    # Check authorization: user is either the board owner or the pin creator
+    if not ((pin.board and pin.board.user == request.user) or (pin.created_by == request.user)):
+        return redirect("pin_detail", pin_id=pin.id)
 
     if request.method == "POST":
         pin.title = request.POST["title"]
@@ -185,10 +222,21 @@ def edit_pin(request, pin_id):
 
 @login_required
 def delete_pin(request, pin_id):
-    pin = get_object_or_404(Pin, id=pin_id, board__user=request.user)
-    board_id = pin.board.id
-    pin.delete()
-    return redirect("board_detail", board_id=board_id)
+    pin = get_object_or_404(Pin, id=pin_id)
+    
+    # Check authorization
+    if not ((pin.board and pin.board.user == request.user) or (pin.created_by == request.user)):
+        return redirect("pin_detail", pin_id=pin.id)
+    
+    # If pin belongs to a board, redirect to board
+    if pin.board:
+        board_id = pin.board.id
+        pin.delete()
+        return redirect("board_detail", board_id=board_id)
+    else:
+        # If independent pin, redirect to profile
+        pin.delete()
+        return redirect("profile")
 
 
 # ==========================
@@ -221,14 +269,27 @@ def profile(request):
     profile, _ = Profile.objects.get_or_create(user=request.user)
 
     boards = Board.objects.filter(user=request.user)
-    pins = Pin.objects.filter(board__user=request.user)
+    # Show pins that either:
+    # 1. Belong to user's boards, OR
+    # 2. Are independent pins (board=None) created by user
+    pins = Pin.objects.filter(
+        Q(board__user=request.user) | Q(board__isnull=True, created_by=request.user)
+    )
     saved_pins = SavedPin.objects.filter(user=request.user)
+    
+    # Get follow counts
+    followers = Follow.objects.filter(following=request.user).count()
+    following = Follow.objects.filter(follower=request.user).count()
 
     return render(request, "core/profile.html", {
         "profile": profile,
         "boards": boards,
         "pins": pins,
-        "saved_pins": saved_pins
+        "saved_pins": saved_pins,
+        "boards_count": boards.count(),
+        "pins_count": pins.count(),
+        "followers_count": followers,
+        "following_count": following
     })
 
 
@@ -268,6 +329,8 @@ def public_profile(request, username):
         "profile_user": user,
         "boards": boards,
         "pins": pins,
+        "boards_count": boards.count(),
+        "pins_count": pins.count(),
         "is_following": is_following
     })
 
@@ -356,10 +419,18 @@ def search(request):
         board__user=request.user
     )
 
+    # NEW: Search for users
+    users = User.objects.filter(
+        Q(username__icontains=query) | 
+        Q(first_name__icontains=query) | 
+        Q(last_name__icontains=query)
+    ).exclude(id=request.user.id)  # Don't show self in results
+
     return render(request, "core/search.html", {
         "query": query,
         "boards": boards,
-        "pins": pins
+        "pins": pins,
+        "users": users
     })
 
 

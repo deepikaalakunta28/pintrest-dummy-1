@@ -4,19 +4,122 @@
 <head>
     <title>Create Board</title>
     <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+    <style>
+        .create-container {
+            max-width: 600px;
+            margin: 4rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .create-container h1 {
+            color: #111;
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 1.8rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            color: #111;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e8e8e8;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #e60023;
+            box-shadow: 0 0 0 3px rgba(230, 0, 35, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn-create {
+            flex: 1;
+            background: linear-gradient(135deg, #e60023 0%, #c40018 100%);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(230, 0, 35, 0.3);
+        }
+
+        .btn-create:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(230, 0, 35, 0.5);
+        }
+
+        .btn-cancel {
+            flex: 1;
+            background: #f0f0f0;
+            color: #111;
+            border: 1px solid #e8e8e8;
+            padding: 14px 32px;
+            border-radius: 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .btn-cancel:hover {
+            background: #e8e8e8;
+            transform: translateY(-2px);
+        }
+    </style>
 </head>
 <body>
 
-<div class="auth-container">
-    <h2>Create Board</h2>
+<div class="create-container">
+    <h1>📌 Create New Board</h1>
 
     <form method="POST">
         {% csrf_token %}
-        <input type="text" name="name" placeholder="Board name">
-        <button type="submit">Create</button>
-    </form>
+        <div class="form-group">
+            <label for="board-name">Board Name</label>
+            <input 
+                type="text" 
+                id="board-name"
+                name="name" 
+                placeholder="e.g., Travel, Food, Design..." 
+                required
+            >
+        </div>
 
-    <a class="auth-link" href="{% url 'home' %}">Back to boards</a>
+        <div class="button-group">
+            <button type="submit" class="btn-create">✓ Create Board</button>
+            <a href="{% url 'home' %}" class="btn-cancel">Cancel</a>
+        </div>
+    </form>
 </div>
 
 </body>

@@ -1,7 +1,87 @@
 {% extends "core/base.html" %}
 {% block content %}
 
-<h1>Boards</h1>
+<style>
+    .home-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .home-header h1 {
+        color: #111;
+        font-size: 2rem;
+        margin: 0;
+    }
+
+    .create-board-btn {
+        background: linear-gradient(135deg, #e60023 0%, #c40018 100%);
+        color: white;
+        border: none;
+        padding: 12px 32px;
+        border-radius: 24px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(230, 0, 35, 0.3);
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .create-board-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 16px rgba(230, 0, 35, 0.5);
+    }
+
+    .board-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .board-card {
+        background: white;
+        border-radius: 12px;
+        padding: 2rem;
+        text-align: center;
+        text-decoration: none;
+        color: #111;
+        border: 1px solid #e8e8e8;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+
+    .board-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        border-color: #e60023;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        background: #f9f9f9;
+        border-radius: 12px;
+    }
+
+    .empty-state p {
+        color: #666;
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+    }
+</style>
+
+<div class="home-header">
+    <h1>📌 Your Boards</h1>
+    <a href="{% url 'create_board' %}" class="create-board-btn">
+        ➕ Create Board
+    </a>
+</div>
 
 <div class="board-grid">
     {% for board in boards %}
@@ -9,7 +89,12 @@
             {{ board.name }}
         </a>
     {% empty %}
-        <p>No boards yet.</p>
+        <div class="empty-state" style="grid-column: 1 / -1;">
+            <p>📭 You haven't created any boards yet.</p>
+            <a href="{% url 'create_board' %}" class="create-board-btn">
+                Create Your First Board
+            </a>
+        </div>
     {% endfor %}
 </div>
 

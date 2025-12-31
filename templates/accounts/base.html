@@ -1,0 +1,38 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>{% block title %}Pinterest Clone{% endblock %}</title>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="{% static 'core/css/theme.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/sidebar.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/navbar.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/auth.css' %}">
+
+
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="nav-left">
+        <a class="logo" href="{% url 'home' %}">Pinterest</a>
+        <a class="nav-btn" href="{% url 'home' %}">Home</a>
+        <a class="nav-btn" href="{% url 'feed' %}">Explore</a>
+        <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+    </div>
+        
+</header>
+
+<main class="page-content">
+    {% block content %}
+    {% endblock %}
+</main>
+
+</body>
+</html>

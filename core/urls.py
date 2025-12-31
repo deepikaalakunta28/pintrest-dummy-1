@@ -6,6 +6,7 @@ urlpatterns = [
     path('board/<int:board_id>/', views.board_detail, name='board_detail'),
     path('boards/create/', views.create_board, name='create_board'),
     path('board/<int:board_id>/add-pin/', views.create_pin, name='create_pin'),
+    path('pin/create/', views.create_pin_standalone, name='create_pin_standalone'),
     path('pin/<int:pin_id>/', views.pin_detail, name='pin_detail'),
     path('pin/<int:pin_id>/edit/', views.edit_pin, name='edit_pin'),
     path('pin/<int:pin_id>/delete/', views.delete_pin, name='delete_pin'),

@@ -1,7 +1,68 @@
 {% extends "core/base.html" %}
 {% block content %}
 
-<h1>{{ board.name }}</h1>
+<style>
+    .board-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding: 1rem;
+        background: linear-gradient(135deg, #fff5f5 0%, #ffffff 100%);
+        border-radius: 12px;
+    }
+
+    .board-header h1 {
+        margin: 0;
+        color: #111;
+        font-size: 2rem;
+    }
+
+    .add-pin-btn {
+        background: linear-gradient(135deg, #e60023 0%, #c40018 100%);
+        color: white;
+        border: none;
+        padding: 12px 32px;
+        border-radius: 24px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(230, 0, 35, 0.3);
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .add-pin-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 16px rgba(230, 0, 35, 0.5);
+    }
+
+    .add-pin-btn:active {
+        transform: translateY(0);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        background: #f9f9f9;
+        border-radius: 12px;
+        margin-top: 2rem;
+    }
+
+    .empty-state p {
+        color: #666;
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+    }
+</style>
+
+<div class="board-header">
+    <h1>{{ board.name }}</h1>
+    <a href="{% url 'create_pin' board.id %}" class="add-pin-btn">
+        ➕ Add Pin
+    </a>
+</div>
 
 <div class="masonry">
     {% for pin in pins %}
@@ -12,7 +73,12 @@
             <p>{{ pin.title }}</p>
         </div>
     {% empty %}
-        <p class="empty-text">No pins on this board yet.</p>
+        <div class="empty-state">
+            <p>📌 No pins on this board yet.</p>
+            <a href="{% url 'create_pin' board.id %}" class="add-pin-btn">
+                Create Your First Pin
+            </a>
+        </div>
     {% endfor %}
 </div>
 

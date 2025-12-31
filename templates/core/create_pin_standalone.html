@@ -1,0 +1,284 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Create Pin</title>
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+    <style>
+        .create-container {
+            max-width: 600px;
+            margin: 4rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .create-container h1 {
+            color: #111;
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 1.8rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            color: #111;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e8e8e8;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #e60023;
+            box-shadow: 0 0 0 3px rgba(230, 0, 35, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 2rem;
+            background: linear-gradient(135deg, #f9f9f9 0%, #f0f0f0 100%);
+            border: 2px dashed #e8e8e8;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            color: #666;
+        }
+
+        .file-input-label:hover {
+            border-color: #e60023;
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe8e8 100%);
+            color: #e60023;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            display: none;
+        }
+
+        .image-preview {
+            display: none;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .image-preview img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn-create {
+            flex: 1;
+            background: linear-gradient(135deg, #e60023 0%, #c40018 100%);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(230, 0, 35, 0.3);
+        }
+
+        .btn-create:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(230, 0, 35, 0.5);
+        }
+
+        .btn-cancel {
+            flex: 1;
+            background: #f0f0f0;
+            color: #111;
+            border: 1px solid #e8e8e8;
+            padding: 14px 32px;
+            border-radius: 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .btn-cancel:hover {
+            background: #e8e8e8;
+            transform: translateY(-2px);
+        }
+
+        .board-note {
+            background: #f0f0f0;
+            border-left: 4px solid #e60023;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .board-note strong {
+            color: #111;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="create-container">
+        <h1>📍 Create New Pin</h1>
+
+        <div class="board-note">
+            <strong>💡 Tip:</strong> Pins can be created independently! You can optionally add them to a board below, or add to a board later.
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="pin-title">Pin Title <span style="color: #e60023;">*</span></label>
+                <input 
+                    type="text" 
+                    id="pin-title"
+                    name="title" 
+                    placeholder="e.g., Beautiful Sunset..." 
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="pin-description">Description (Optional)</label>
+                <textarea 
+                    id="pin-description"
+                    name="description" 
+                    placeholder="Tell more about this pin...">
+                </textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="board-select">Add to Board (Optional)</label>
+                <select id="board-select" name="board_id">
+                    <option value="">— Don't add to a board —</option>
+                    {% for board in boards %}
+                        <option value="{{ board.id }}">📌 {{ board.name }}</option>
+                    {% endfor %}
+                </select>
+                <p style="font-size: 0.85rem; color: #999; margin-top: 0.5rem;">
+                    You can add this pin to a board now, or add it later from your profile
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label>Upload Image <span style="color: #e60023;">*</span></label>
+                <div class="file-input-wrapper">
+                    <label class="file-input-label" for="pin-image">
+                        📷 Click to upload image or drag & drop
+                    </label>
+                    <input 
+                        type="file" 
+                        id="pin-image"
+                        name="image" 
+                        accept="image/*"
+                        required
+                    >
+                </div>
+                <div class="image-preview" id="image-preview">
+                    <img id="preview-img" src="" alt="Preview">
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn-create">✓ Create Pin</button>
+                <a href="{% url 'profile' %}" class="btn-cancel">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Image preview
+        const fileInput = document.getElementById('pin-image');
+        const imagePreview = document.getElementById('image-preview');
+        const previewImg = document.getElementById('preview-img');
+
+        fileInput.addEventListener('change', function(e) {
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    previewImg.src = event.target.result;
+                    imagePreview.style.display = 'block';
+                };
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+
+        // Drag and drop
+        const fileLabel = document.querySelector('.file-input-label');
+        const fileWrapper = document.querySelector('.file-input-wrapper');
+
+        fileLabel.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileWrapper.style.opacity = '0.7';
+        });
+
+        fileLabel.addEventListener('dragleave', () => {
+            fileWrapper.style.opacity = '1';
+        });
+
+        fileLabel.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileWrapper.style.opacity = '1';
+            if (e.dataTransfer.files[0]) {
+                fileInput.files = e.dataTransfer.files;
+                fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+    </script>
+
+</body>
+
+</html>

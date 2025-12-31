@@ -1,4 +1,4 @@
-#!/home/deepika/pinterest-project/venv/bin/python3
+#!/home/deepika/prohjectfiles/main-project/venv/bin/python3
 # -*- coding: utf-8 -*-
 import re
 import sys

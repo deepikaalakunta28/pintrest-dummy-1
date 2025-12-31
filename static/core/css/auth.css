@@ -1,0 +1,93 @@
+html, body {
+    height: 100%;
+}
+
+body {
+    overflow: hidden;
+}
+
+.auth-page {
+    min-height: calc(100vh - 65px);
+    background: linear-gradient(
+        135deg,
+        #faf7ff,
+        #ffe6cc,
+        #ffd8e5
+    );
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 40px;
+}
+
+
+
+.auth-container {
+    backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 18px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+    padding: 30px;
+    width: 100%;
+    max-width: 380px;
+}
+
+.auth-container input {
+    border: 1px solid #ddd;
+    outline: none;
+    font-size: 14px;
+}
+
+.auth-container input:focus {
+    border-color: #e60023;
+}
+
+.auth-container button {
+    background: #e60023;
+    border-radius: 25px;
+    padding: 12px;
+    font-size: 15px;
+}
+
+.auth-container button:hover {
+    background: #cc001f;
+}
+
+.auth-link {
+    display: block;
+    margin-top: 14px;
+    font-size: 14px;
+    color: #555;
+}
+
+/* Toast */
+.toast {
+    padding: 12px 16px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    font-size: 14px;
+    animation: slideDown .4s ease;
+}
+
+.toast.error {
+    background: #ffe5e9;
+    color: #b00020;
+    border: 1px solid #ffc2cc;
+}
+
+.toast.success {
+    background: #e6fff2;
+    color: #007a3d;
+    border: 1px solid #b3ffd9;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

@@ -19,6 +19,15 @@ class Pin(models.Model):
         null=True,
         blank=True
     )
+    
+    # NEW: Track who created the pin
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='pins_created',
+        null=True,
+        blank=True
+    )
 
     title = models.CharField(max_length=200)
     image = models.ImageField(upload_to='pins/')
